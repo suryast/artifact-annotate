@@ -9,6 +9,7 @@ This repository is a Claude Code marketplace with one plugin. Only `plugins/arti
 - `plugins/artifact-annotate/skills/artifact-annotate/SKILL.md`: when Claude adds the layer and how it reads pasted notes.
 - `plugins/artifact-annotate/skills/artifact-annotate/annotate-snippet.md`: the layer itself, in one `html` code block that Claude pastes verbatim into pages.
 - `plugins/artifact-annotate/commands/annotate.md`: the `/annotate` command, plain instructions that last for the conversation.
+- `evals/`: eval cases for `claude plugin eval` (review page gets the layer, a game does not, pasted notes are answered by number). Kept outside the plugin folder so they are not installed.
 - `docs/make-icon.js`: draws `plugins/artifact-annotate/.claude-plugin/icon.png` (`node docs/make-icon.js`, needs Playwright).
 
 ## Rules
@@ -28,7 +29,12 @@ This repository is a Claude Code marketplace with one plugin. Only `plugins/arti
 2. Run, and fix anything they report:
    - `claude plugin validate .`
    - `claude plugin validate plugins/artifact-annotate --profile directory`
-   - in a fresh session with `--plugin-dir plugins/artifact-annotate`, ask for a review page saved as a file and check that the layer is added verbatim, and that a game does not get it
+   - the evals, from a copy of the plugin, because `claude plugin eval` reads cases only from inside the plugin folder:
+     ```
+     T=$(mktemp -d) && cp -R plugins/artifact-annotate $T/ && cp -R evals $T/artifact-annotate/evals
+     claude plugin eval $T/artifact-annotate --allow-tools Write Edit --trust-plugin --no-publish -j 3
+     ```
+     Every case should score 1.00 with the plugin. Run them after any change to the skill's `description`, which decides when the layer is added. `claude -p "/skill-doctor" --plugin-dir plugins/artifact-annotate` shows what the description costs in context; keep it near 150 tokens.
 3. Scan for keys and tokens before every push.
 4. Push to `main`. Users get the new version through `/plugin` update, and the plugin directory picks up changes on `main`.
 

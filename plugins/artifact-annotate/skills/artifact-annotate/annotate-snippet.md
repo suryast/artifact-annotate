@@ -3,7 +3,7 @@
 Copy everything inside the `html` code block below, without the fence lines, and paste it into the page just before `</body>`. Change only the settings at the top of its script (`VERDICTS`, `ROOT`, `WITH_HEADINGS`).
 
 ```html
-<!-- artifact-annotate 0.2.1: select text to answer it in place, then Copy all and paste into the chat.
+<!-- artifact-annotate 0.2.2: select text to answer it in place, then Copy all and paste into the chat.
      Self-contained: no network requests. Paste this block just before </body>. Settings are at the top of the script. -->
 <style>
 .aa-ui{--aa-bg:var(--bg,light-dark(#fff,#1b1c1f));--aa-ink:var(--ink,light-dark(#16171a,#ececee));--aa-acc:var(--accent,light-dark(#1d5fd6,#86adff));--aa-line:color-mix(in srgb,var(--aa-ink) 16%,transparent);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--aa-ink);z-index:2147483000;text-align:start}
@@ -235,7 +235,7 @@ const start = () => {
     clearT = setTimeout(() => { delete b.dataset.armed; b.textContent = 'Clear'; }, 4000);
   });
 
-  window.artifactAnnotate = { notes: () => notes.map(n => ({ ...n })), output, version: '0.2.1' };
+  window.artifactAnnotate = { notes: () => notes.map(n => ({ ...n })), output, version: '0.2.2' };
   render();
 };
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();

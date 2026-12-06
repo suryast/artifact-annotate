@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-plugin-d97757" alt="Claude Code plugin">
-  <img src="https://img.shields.io/badge/version-0.2.1-informational" alt="Version 0.2.1">
+  <img src="https://img.shields.io/badge/version-0.2.2-informational" alt="Version 0.2.2">
 </p>
 
 ![Selecting three sentences on a sample review page, answering each one, opening Notes and pressing Copy all](https://github.com/user-attachments/assets/119e8222-f338-4e1c-b03e-7ae877c60a8f)
@@ -143,6 +143,7 @@ plugins/artifact-annotate/                 the plugin
   skills/artifact-annotate/SKILL.md        when to add the layer, how to read pasted notes
   skills/artifact-annotate/annotate-snippet.md     the layer (CSS and JS, about 240 lines, in a code block)
   commands/annotate.md                     the /annotate command
+evals/                                     eval cases for claude plugin eval (see CLAUDE.md)
 docs/make-icon.js                          draws the icon (node docs/make-icon.js)
 ```
 

@@ -1,6 +1,6 @@
 ---
 name: artifact-annotate
-description: Add an annotation layer to an HTML page, published as an artifact or saved as a file, so the reader can select any text, answer it in place (Yes, No, Explain this to me, or a note) and copy every answer back into the chat as one block. Use it without being asked whenever you write a page that asks the reader to review, approve, decide on or comment on its content (plan, proposal, spec, design or code review, draft, findings, change summary), when the user asks for an annotatable or reviewable page, and when the user's message holds a block starting "Annotations on the artifact above:".
+description: Lets the reader answer any sentence of an HTML page (artifact or saved file) with Yes, No, Explain this to me or a note, then paste all answers back as one block. Use it unprompted for pages that ask for review, approval or comments (plans, proposals, specs, code reviews, drafts, findings), when asked for an annotatable page, and for a message holding a block that starts "Annotations on the artifact above:".
 ---
 
 # Annotation layer for HTML pages
