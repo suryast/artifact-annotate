@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-plugin-d97757" alt="Claude Code plugin">
-  <img src="https://img.shields.io/badge/version-0.1.4-informational" alt="Version 0.1.4">
+  <img src="https://img.shields.io/badge/version-0.2.1-informational" alt="Version 0.2.1">
 </p>
 
 ![Selecting three sentences on a sample review page, answering each one, opening Notes and pressing Copy all](https://github.com/user-attachments/assets/119e8222-f338-4e1c-b03e-7ae877c60a8f)
@@ -36,7 +36,7 @@ The idea comes from [rex-annotate](https://github.com/alecharmon/rex-annotate), 
 | Where | How it works | Tested |
 |---|---|---|
 | claude.ai in a browser | The page opens as an artifact beside the chat. Paste your notes into the same chat. | Yes |
-| Claude desktop app | Uses the same artifact viewer, so it should work the same way | Not yet |
+| Claude desktop app | The page opens as an artifact beside the chat, as on claude.ai. Paste your notes into the same chat. | Yes |
 | Claude Code in a terminal | Claude saves the page as an HTML file. Open it in your browser, then paste your notes at the prompt. | Yes |
 
 It works best where Claude can publish an artifact, because the page sits next to the chat.
@@ -80,33 +80,28 @@ Notes are numbered in page order, not in the order you made them.
 
 ### `/annotate`
 
-| Command | Effect for this session |
+| Command | Effect for this conversation |
 |---|---|
 | `/annotate` | Toggle the layer off and on |
-| `/annotate on` / `off` | Turn it on (your setting, or review pages) / off |
+| `/annotate on` / `review` | Add it to review pages (the default) |
+| `/annotate off` | Add it only when you ask. Claude still reads pasted notes. |
 | `/annotate always` | Add it to every HTML page |
-| `/annotate review` | Add it to review pages only |
-| `/annotate reset` | Go back to your setting |
-| `/annotate status` | Show the current mode |
+| `/annotate status` | Show the current choice |
+| `/annotate buttons Ship, Hold, Why?` | Use your own answer buttons (`buttons reset` for the default) |
 
-### Settings
-
-In `/config` (or `pluginConfigs["artifact-annotate"].options` in settings):
-
-- **When to add the layer** (`mode`): `review` (default), `always` or `off`. With `off`, Claude adds it only when you ask, and still reads pasted notes.
-- **Answer buttons** (`verdicts`): a comma-separated list. The default is `Yes, No, Explain this to me`.
+Each choice lasts for the conversation. A new conversation starts with the default: the layer on review pages, with the buttons Yes, No and Explain this to me.
 
 ## Limits
 
-- **Only pages Claude writes with this plugin installed.** The layer is code inside the page. A mod cannot draw inside an artifact's frame, so the layer cannot be added to other artifacts, to older pages, or to decks, documents and designs made from an artifact type.
-- **Notes come back by paste.** The page cannot send them to the chat, and the mod does not read the page.
+- **Only pages Claude writes with this plugin installed.** The layer is code inside the page. A plugin cannot draw inside an artifact's frame, so the layer cannot be added to other artifacts, to older pages, or to decks, documents and designs made from an artifact type.
+- **Notes come back by paste.** The page cannot send them to the chat, and the plugin does not read the page.
 - **Notes are not saved.** A reload or a new version of the page clears them. Copy them first.
 - If the viewer refuses the clipboard, Copy all shows the text, already selected, to copy by hand.
 
 ## FAQ
 
 **Does it work with artifacts on claude.ai and in the Claude desktop app?**
-It works in the claude.ai artifact viewer in a browser, for HTML page artifacts that Claude writes while the plugin is installed. The desktop app shows artifacts in the same viewer, but it has not been tested there yet.
+Yes, both. It works in the artifact viewer on claude.ai in a browser and in the Claude desktop app, for HTML page artifacts that Claude writes while the plugin is installed.
 
 **Does it work in a terminal session?**
 Yes. Claude saves the review page as an HTML file and tells you where it is. Open it in your browser, make your notes, press Copy all, and paste the block at the terminal prompt.
@@ -121,29 +116,33 @@ Not in this version. A page cannot send text to the chat, so notes come back by 
 No. The layer makes no network request, and the notes stay on the page until you copy them.
 
 **Can I change the buttons?**
-Yes. Set **Answer buttons** in `/config`, for example `ship, hold, why?`.
+Yes. Run `/annotate buttons Ship, Hold, Why?`, or name the buttons when you ask for the page.
 
 ## Privacy
 
-The snippet makes no network request and declares no capability. The mod adds one system prompt section and the `/annotate` command. It makes no network call and stores only the session's `/annotate` choice.
+artifact-annotate collects no data.
+
+- The plugin is a skill and a `/annotate` command, both plain Markdown. It runs no code of its own, makes no network request and stores nothing.
+- The layer in each page makes no network request and declares no capability. Your notes stay in that page, in your browser, and a reload clears them.
+- The layer writes to your clipboard only when you press **Copy all**. What you paste into a chat is then handled like the rest of that chat.
+- The author receives nothing: no analytics, no telemetry, no accounts.
+
+Questions about privacy: [open an issue](https://github.com/suryast/artifact-annotate/issues).
 
 ## Files
 
-Only `plugins/artifact-annotate/` is installed, about 170 KB. The rest of the repository is for this page.
+Only `plugins/artifact-annotate/` is installed, about 150 KB. The rest of the repository is for this page.
 
 ```
 .claude-plugin/marketplace.json            lists the plugin, so /plugin install works
 CLAUDE.md                                  notes for maintaining this repository
 plugins/artifact-annotate/                 the plugin
   README.md                                short version of this page
-  .claude-plugin/plugin.json               manifest and settings
+  .claude-plugin/plugin.json               manifest
   .claude-plugin/icon.png                  logo and plugin icon
   skills/artifact-annotate/SKILL.md        when to add the layer, how to read pasted notes
-  skills/artifact-annotate/annotate-snippet.html   the layer (CSS and JS, about 240 lines)
-  hooks/hooks.json                         names the hooks module
-  hooks/register.tsx                       prompt.compose section and /annotate
-  hooks/register.test.ts                   tests for the mod (claude plugin test)
-  types/index.d.ts                         the mod's state contract
+  skills/artifact-annotate/annotate-snippet.md     the layer (CSS and JS, about 240 lines, in a code block)
+  commands/annotate.md                     the /annotate command
 docs/make-icon.js                          draws the icon (node docs/make-icon.js)
 ```
 

@@ -1,26 +1,26 @@
 ---
 name: artifact-annotate
-description: Add an annotation layer to an HTML page, published as an artifact or saved as a file, so the reader can select any text, answer it in place (Yes, No, Explain this to me, or a note) and copy every answer back into the chat as one block. Use when writing a page that asks the reader to review, approve, decide on or comment on its content (plan, proposal, spec, design or code review, draft, findings, change summary), when the user asks for an annotatable or reviewable page, and when the user's message holds a block starting "Annotations on the artifact above:".
+description: Add an annotation layer to an HTML page, published as an artifact or saved as a file, so the reader can select any text, answer it in place (Yes, No, Explain this to me, or a note) and copy every answer back into the chat as one block. Use it without being asked whenever you write a page that asks the reader to review, approve, decide on or comment on its content (plan, proposal, spec, design or code review, draft, findings, change summary), when the user asks for an annotatable or reviewable page, and when the user's message holds a block starting "Annotations on the artifact above:".
 ---
 
 # Annotation layer for HTML pages
 
-The layer is one self-contained block of CSS and JavaScript: `annotate-snippet.html`, in this skill's folder (the base directory named when this skill loads). It makes no network request and needs no capability. The reader selects text, a small box offers the answer buttons and a note field, each answer shows as a highlight and as a row in a Notes panel, and **Copy all** puts every answer on the clipboard as plain text for the chat.
+The layer is one self-contained block of CSS and JavaScript, kept in the `html` code block of `annotate-snippet.md` in this skill's folder (the base directory named when this skill loads). It makes no network request and needs no capability. The reader selects text, a small box offers the answer buttons and a note field, each answer shows as a highlight and as a row in a Notes panel, and **Copy all** puts every answer on the clipboard as plain text for the chat.
 
 ## When to add it
 
 - Add it to a page that asks the reader to judge its content line by line: plans, proposals, specs, design or code reviews, drafts to approve, findings, migration or rollout plans, change summaries, decision memos.
 - Also add it whenever the user asks for an annotatable, reviewable or "answer in place" page.
 - Leave it out of games, apps, tools, dashboards, slide decks, design canvases and other visual pieces, unless the user asks.
-- If the session's system prompt or a `/annotate` note says the mode is `always`, add it to every HTML page you write; if it says `off`, add it only when asked.
+- If the user ran `/annotate` in this conversation, its latest choice wins: `always` adds the layer to every HTML page you write, `off` adds it only when asked, and `on` or `review` is the default above. A `/annotate buttons` choice sets `VERDICTS`.
 - It works on pages you publish as artifacts and on HTML files you save, for example in a terminal session that cannot publish. It works only on pages you write: it cannot annotate an artifact you did not write, or one made from an artifact type (a deck, a document, a design).
 
 ## How to add it
 
-1. Read `annotate-snippet.html` in full.
-2. Paste it verbatim just before `</body>`, after the page's own scripts. Do not rewrite, shorten or restyle it.
+1. Read `annotate-snippet.md` in full.
+2. Paste everything inside its `html` code block, without the fence lines, verbatim just before `</body>`, after the page's own scripts. Do not rewrite, shorten or restyle it.
 3. You may change only the settings at the top of its script:
-   - `VERDICTS`: the answer buttons. Keep the default `['Yes', 'No', 'Explain this to me']` unless the system prompt or the user gives another list.
+   - `VERDICTS`: the answer buttons. Keep the default `['Yes', 'No', 'Explain this to me']` unless the user gives another list, in their message or with `/annotate buttons`.
    - `ROOT`: set it to `'main'` (or the page's content wrapper) when the page has navigation or chrome that should not be annotated.
    - `WITH_HEADINGS`: `true` adds `In "<section heading>":` above each quote. Use it for long pages with many sections.
 4. Write the page so each claim can be answered alone: short paragraphs, one decision or claim per sentence, headings that state their point.

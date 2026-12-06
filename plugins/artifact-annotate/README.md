@@ -12,9 +12,9 @@ Install, at the prompt of a Claude Code session:
 /plugin install artifact-annotate --marketplace suryast/artifact-annotate
 ```
 
-The layer is added without a keyword. `/annotate` turns it off or on for the session (`on`, `off`, `always`, `review`, `reset`, `status`). In `/config`, choose when to add it and which answer buttons to show.
+The layer is added without a keyword. `/annotate` turns it off or on for the conversation (`on`, `off`, `always`, `review`, `status`), and `/annotate buttons Ship, Hold, Why?` sets your own answer buttons.
 
-The layer makes no network requests. It works only on pages Claude writes while the plugin is installed, notes come back by paste, and a reload clears them.
+The plugin is plain Markdown: a skill and one command. The layer makes no network requests. It works only on pages Claude writes while the plugin is installed, notes come back by paste, and a reload clears them.
 
 Full documentation and a demo: https://github.com/suryast/artifact-annotate
 
