@@ -1,0 +1,31 @@
+{
+  "name": "artifact-annotate",
+  "version": "0.1.4",
+  "description": "Review pages Claude writes get an annotation layer: select text, answer it in place, copy every answer as one block and paste it into the chat.",
+  "author": {
+    "name": "suryast",
+    "url": "https://github.com/suryast"
+  },
+  "repository": "https://github.com/suryast/artifact-annotate",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "mode": {
+      "type": "string",
+      "title": "When to add the layer",
+      "description": "review: review-type pages only. always: every HTML page. off: only when asked.",
+      "options": [
+        "review",
+        "always",
+        "off"
+      ],
+      "default": "review"
+    },
+    "verdicts": {
+      "type": "string",
+      "title": "Answer buttons",
+      "description": "Comma-separated labels for the answer buttons, in order.",
+      "default": "Yes, No, Explain this to me"
+    }
+  }
+}

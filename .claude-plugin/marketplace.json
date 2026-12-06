@@ -1,0 +1,14 @@
+{
+  "name": "artifact-annotate",
+  "owner": {
+    "name": "suryast"
+  },
+  "description": "Annotation layer for review pages that Claude writes as artifacts.",
+  "plugins": [
+    {
+      "name": "artifact-annotate",
+      "source": "./plugins/artifact-annotate",
+      "description": "Inline review comments for Claude artifacts: highlight a sentence, answer it, paste the answers back into the chat."
+    }
+  ]
+}
