@@ -24,6 +24,7 @@ This repository is a Claude Code marketplace with one plugin. Only `plugins/arti
   - web addresses, bare domains and email addresses (only the link fields in `plugin.json` may hold them). A file name with an extension that is also a domain ending, such as `md`, counts: name the snippet file in words in `SKILL.md`;
   - variables such as `$ARGUMENTS` or `${...}`: the snippet's JS uses string concatenation, not template literals with `${}`, and the command reads its argument without `$ARGUMENTS`;
   - HTML character codes such as `&amp;`: the snippet builds text with `textContent`, so it needs no escaping;
+  - code that looks like a web address: a property whose name is a domain ending, such as `.top`, `.id`, `.map`, `.data`, `.style`, `.select` or `.target`. The snippet uses `r.y`, a note's `key`, `Array.from`, `nodeValue`, `setAttribute('style', …)`, `setSelectionRange` and a `tgt(e)` helper instead. Check new code against the IANA list of domain endings;
   - `execCommand`, `window.` globals, and words that look like command-line options, such as CSS custom properties written with two leading hyphens in prose.
   The top-level README and this file are not checked, so install steps and links belong there.
 

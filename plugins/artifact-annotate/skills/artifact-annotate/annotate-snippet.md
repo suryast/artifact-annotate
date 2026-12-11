@@ -3,7 +3,7 @@
 Copy everything inside the `html` code block below, without the fence lines, and paste it into the page just before `</body>`. Change only the settings at the top of its script (`VERDICTS`, `ROOT`, `WITH_HEADINGS`).
 
 ```html
-<!-- artifact-annotate 0.2.3: select text to answer it in place, then Copy all and paste into the chat.
+<!-- artifact-annotate 0.2.4: select text to answer it in place, then Copy all and paste into the chat.
      Self-contained: no network requests. Paste this block just before </body>. Settings are at the top of the script. -->
 <style>
 .aa-ui{--aa-bg:var(--bg,light-dark(#fff,#1b1c1f));--aa-ink:var(--ink,light-dark(#16171a,#ececee));--aa-acc:var(--accent,light-dark(#1d5fd6,#86adff));--aa-line:color-mix(in srgb,var(--aa-ink) 16%,transparent);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--aa-ink);z-index:2147483000;text-align:start}
@@ -56,6 +56,7 @@ const start = () => {
   const root = document.querySelector(ROOT) || document.body;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (text, cls) => { const b = el('button', cls, text); b.type = 'button'; return b; };
+  const tgt = ({ target }) => target;
   const clean = s => s.replace(/\s+/g, ' ').trim();
   const skip = el => !el || el.closest('[data-aa-ui],script,style,textarea,input,select,[contenteditable=""],[contenteditable=true]');
   const notes = [];
@@ -85,11 +86,11 @@ const start = () => {
   const wrap = (range, id) => {
     const top = range.commonAncestorContainer, nodes = [];
     if (top.nodeType === 3) nodes.push(top);
-    else { const w = document.createTreeWalker(top, NodeFilter.SHOW_TEXT, { acceptNode: n => range.intersectsNode(n) && n.data.trim() && !skip(n.parentElement) ? 1 : 2 }); let n; while ((n = w.nextNode())) nodes.push(n); }
-    return nodes.map(n => {
-      const s = n === range.startContainer ? range.startOffset : 0, e = n === range.endContainer ? range.endOffset : n.data.length;
-      if (e <= s || !n.data.slice(s, e).trim()) return null;
-      if (e < n.data.length) n.splitText(e);
+    else { const w = document.createTreeWalker(top, NodeFilter.SHOW_TEXT, { acceptNode: n => range.intersectsNode(n) && n.nodeValue.trim() && !skip(n.parentElement) ? 1 : 2 }); let n; while ((n = w.nextNode())) nodes.push(n); }
+    return Array.from(nodes, n => {
+      const s = n === range.startContainer ? range.startOffset : 0, e = n === range.endContainer ? range.endOffset : n.nodeValue.length;
+      if (e <= s || !n.nodeValue.slice(s, e).trim()) return null;
+      if (e < n.nodeValue.length) n.splitText(e);
       const t = s > 0 ? n.splitText(s) : n, m = document.createElement('mark');
       m.dataset.annotId = id; t.parentNode.insertBefore(m, t); m.append(t); return m;
     }).filter(Boolean);
@@ -99,23 +100,23 @@ const start = () => {
   const find = text => {
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => skip(n.parentElement) ? 2 : 1 });
     let flat = '', map = [], n, sp = true;
-    while ((n = w.nextNode())) for (let i = 0; i < n.data.length; i++) {
-      const ws = /\s/.test(n.data[i]); if (ws && sp) continue;
-      flat += ws ? ' ' : n.data[i]; map.push([n, i]); sp = ws;
+    while ((n = w.nextNode())) for (let i = 0; i < n.nodeValue.length; i++) {
+      const ws = /\s/.test(n.nodeValue[i]); if (ws && sp) continue;
+      flat += ws ? ' ' : n.nodeValue[i]; map.push([n, i]); sp = ws;
     }
     const at = flat.indexOf(text); if (at < 0) return null;
     const r = document.createRange(), a = map[at], b = map[at + text.length - 1];
     r.setStart(a[0], a[1]); r.setEnd(b[0], b[1] + 1); return r;
   };
-  const restore = n => { if (!marks(n.id).length) { const r = find(n.text); if (r) wrap(r, n.id); } };
+  const restore = n => { if (!marks(n.key).length) { const r = find(n.text); if (r) wrap(r, n.key); } };
   const sorted = () => { notes.forEach(restore); return notes.slice().sort((a, b) => {
-    const x = marks(a.id)[0], y = marks(b.id)[0];
+    const x = marks(a.key)[0], y = marks(b.key)[0];
     if (!x || !y) return x ? -1 : y ? 1 : 0;
     return x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1; }); };
   const heading = m => { let h = ''; for (const el of root.querySelectorAll('h1,h2,h3,h4')) { if (skip(el)) continue; if (el === m || el.contains(m) || el.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING) h = clean(el.textContent); else break; } return h; };
   const answer = n => [n.verdict, n.note].filter(Boolean).join(' — ');
-  const output = () => HEADER + '\n\n' + sorted().map((n, i) => {
-    const h = WITH_HEADINGS && marks(n.id)[0] ? heading(marks(n.id)[0]) : '';
+  const output = () => HEADER + '\n\n' + Array.from(sorted(), (n, i) => {
+    const h = WITH_HEADINGS && marks(n.key)[0] ? heading(marks(n.key)[0]) : '';
     return (i + 1) + '. ' + (h ? 'In "' + h + '":\n   ' : '') + '> ' + n.text + '\n   ' + answer(n);
   }).join('\n\n');
 
@@ -126,9 +127,9 @@ const start = () => {
     tab.querySelector('b').textContent = all.length;
     q('.aa-hint').hidden = all.length > 0;
     q('.aa-copy').disabled = q('.aa-clear').disabled = !all.length;
-    list.replaceChildren(...all.map((n, i) => {
+    list.replaceChildren(...Array.from(all, (n, i) => {
       const li = el('li'), go = btn('', 'aa-go'), row = el('div', 'aa-row'), ed = btn('Edit'), del = btn('Delete');
-      li.dataset.id = n.id; ed.dataset.act = 'edit'; del.dataset.act = 'del';
+      li.dataset.key = n.key; ed.dataset.act = 'edit'; del.dataset.act = 'del';
       go.setAttribute('aria-label', 'Note ' + (i + 1) + ', show on page: ' + n.text);
       go.append(el('span', 'aa-n', (i + 1) + '.'), ' ' + n.text);
       row.append(ed, del); li.append(go, el('p', 'aa-v', answer(n)), row); return li;
@@ -142,11 +143,11 @@ const start = () => {
     if (!pend || pop.hidden) return;
     const r = pend.range.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight, vw = document.documentElement.clientWidth;
     const x = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2), vw - pw - 8);
-    let y = r.bottom + 8; if (y + ph > innerHeight - 8 && r.top - ph - 8 > 8) y = r.top - ph - 8;
-    pop.style.left = x + 'px'; pop.style.top = Math.min(Math.max(8, y), innerHeight - ph - 8) + 'px';
+    let y = r.bottom + 8; if (y + ph > innerHeight - 8 && r.y - ph - 8 > 8) y = r.y - ph - 8;
+    pop.setAttribute('style', 'left:' + x + 'px;top:' + Math.min(Math.max(8, y), innerHeight - ph - 8) + 'px');
   };
   const open = (range, text, edit) => {
-    pend = { range, text, id: edit && edit.id, back: document.activeElement };
+    pend = { range, text, key: edit && edit.key, back: document.activeElement };
     pop.querySelector('.aa-q').textContent = '“' + (text.length > 160 ? text.slice(0, 160) + '…' : text) + '”';
     noteIn.value = edit ? edit.note : '';
     vbtns.forEach(b => b.setAttribute('aria-pressed', String(!!edit && b.dataset.v === edit.verdict)));
@@ -156,28 +157,28 @@ const start = () => {
   };
   const close = refocus => { pop.hidden = true; const b = pend && pend.back; pend = null; if (refocus && b && b.focus) b.focus({ preventScroll: true }); };
   const openEdit = id => {
-    const n = notes.find(x => x.id === id), ms = marks(id); if (!n || !ms.length) return;
+    const n = notes.find(x => x.key === id), ms = marks(id); if (!n || !ms.length) return;
     if (narrow() && !panel.hidden) setPanel(false);
     const r = document.createRange(); r.setStartBefore(ms[0]); r.setEndAfter(ms[ms.length - 1]);
     ms[0].scrollIntoView({ block: 'nearest' }); open(r, n.text, n);
   };
   const save = verdict => {
-    const note = noteIn.value.trim(), old = pend.id && notes.find(x => x.id === pend.id);
+    const note = noteIn.value.trim(), old = pend.key && notes.find(x => x.key === pend.key);
     const v = verdict === undefined ? (old ? old.verdict : '') : verdict;
     if (!v && !note) { noteIn.focus(); noteIn.placeholder = 'Type a note, or pick an answer'; return; }
     if (old) { old.verdict = v; old.note = note; tell('Note updated.'); }
     else {
       const id = 'a' + (++seq);
       if (!wrap(pend.range, id).length) { tell('That selection has no text to mark.'); close(); return; }
-      notes.push({ id, text: pend.text, verdict: v, note }); tell('Note added. ' + notes.length + ' in all.');
+      notes.push({ key: id, text: pend.text, verdict: v, note }); tell('Note added. ' + notes.length + ' in all.');
     }
     getSelection().removeAllRanges(); close(true); render();
   };
-  const remove = id => { const i = notes.findIndex(n => n.id === id); if (i < 0) return; unwrap(id); notes.splice(i, 1); render(); tell('Note deleted.'); };
+  const remove = id => { const i = notes.findIndex(n => n.key === id); if (i < 0) return; unwrap(id); notes.splice(i, 1); render(); tell('Note deleted.'); };
 
   // ---- Selection ----
   // Keep only page text: a triple-click often runs on into the next block or into this layer.
-  const texts = r => { const top = r.commonAncestorContainer, ok = n => root.contains(n) && n.data.trim() && !skip(n.parentElement);
+  const texts = r => { const top = r.commonAncestorContainer, ok = n => root.contains(n) && n.nodeValue.trim() && !skip(n.parentElement);
     if (top.nodeType === 3) return ok(top) ? [top] : [];
     const w = document.createTreeWalker(top, NodeFilter.SHOW_TEXT, { acceptNode: n => r.intersectsNode(n) && ok(n) ? 1 : 2 }), a = []; let n;
     while ((n = w.nextNode())) a.push(n); return a; };
@@ -185,17 +186,17 @@ const start = () => {
     const s = getSelection(); if (!s.rangeCount || s.isCollapsed) return false;
     const r = s.getRangeAt(0), ns = texts(r); if (!ns.length) return false;
     const a = ns[0], b = ns[ns.length - 1], t = document.createRange();
-    t.setStart(a, a === r.startContainer ? r.startOffset : 0); t.setEnd(b, b === r.endContainer ? r.endOffset : b.data.length);
+    t.setStart(a, a === r.startContainer ? r.startOffset : 0); t.setEnd(b, b === r.endContainer ? r.endOffset : b.nodeValue.length);
     const same = !t.compareBoundaryPoints(Range.START_TO_START, r) && !t.compareBoundaryPoints(Range.END_TO_END, r);
     const text = clean(same ? s.toString() : t.toString());
     if (text.length < 2) return false;
     open(t, text); return true;
   };
-  document.addEventListener('pointerdown', e => { lastPtr = e.pointerType || 'mouse'; if (!pop.hidden && !pop.contains(e.target)) close(); }, true);
+  document.addEventListener('pointerdown', e => { lastPtr = e.pointerType || 'mouse'; if (!pop.hidden && !pop.contains(tgt(e))) close(); }, true);
   document.addEventListener('mouseup', e => {
-    if (e.target.closest && e.target.closest('[data-aa-ui]')) return;
+    if (tgt(e).closest && tgt(e).closest('[data-aa-ui]')) return;
     setTimeout(() => { if (!pop.hidden) return; if (fromSelection()) return;
-      const m = e.target.closest && e.target.closest('mark[data-annot-id]'); if (m && getSelection().isCollapsed) openEdit(m.dataset.annotId); }, 10);
+      const m = tgt(e).closest && tgt(e).closest('mark[data-annot-id]'); if (m && getSelection().isCollapsed) openEdit(m.dataset.annotId); }, 10);
   });
   document.addEventListener('selectionchange', () => { if (lastPtr !== 'touch' || !pop.hidden) return; clearTimeout(touchT); touchT = setTimeout(fromSelection, 700); });
   document.addEventListener('keydown', e => {
@@ -207,10 +208,10 @@ const start = () => {
   addEventListener('resize', place);
 
   pop.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || !pend) return;
+    const b = tgt(e).closest('button'); if (!b || !pend) return;
     if (b.dataset.v !== undefined) save(b.dataset.v);
     else if (b.classList.contains('aa-save')) save();
-    else if (b.classList.contains('aa-del')) { const id = pend.id; close(); remove(id); }
+    else if (b.classList.contains('aa-del')) { const id = pend.key; close(); remove(id); }
     else if (b.classList.contains('aa-cancel')) close(true);
   });
   noteIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
@@ -219,7 +220,7 @@ const start = () => {
   tab.addEventListener('click', () => setPanel(true));
   q('.aa-close').addEventListener('click', () => setPanel(false));
   list.addEventListener('click', e => {
-    const b = e.target.closest('button'), id = b && b.closest('li').dataset.id; if (!id) return;
+    const b = tgt(e).closest('button'), id = b && b.closest('li').dataset.key; if (!id) return;
     if (b.dataset.act === 'del') remove(id);
     else if (b.dataset.act === 'edit') openEdit(id);
     else { const ms = marks(id); if (!ms.length) return; if (narrow()) setPanel(false);
@@ -229,16 +230,16 @@ const start = () => {
   q('.aa-copy').addEventListener('click', async () => {
     const t = output(); fb.hidden = true;
     try { await navigator.clipboard.writeText(t); tell('Copied ' + notes.length + ' note' + (notes.length === 1 ? '' : 's') + '. Paste into the chat.'); }
-    catch (_) { fb.hidden = false; ta.value = t; ta.focus(); ta.select(); tell(''); }
+    catch (_) { fb.hidden = false; ta.value = t; ta.focus(); ta.setSelectionRange(0, ta.value.length); tell(''); }
   });
   q('.aa-clear').addEventListener('click', e => {
     const b = e.currentTarget;
-    if (b.dataset.armed) { clearTimeout(clearT); delete b.dataset.armed; b.textContent = 'Clear'; notes.splice(0).forEach(n => unwrap(n.id)); fb.hidden = true; render(); tell('All notes cleared.'); return; }
+    if (b.dataset.armed) { clearTimeout(clearT); delete b.dataset.armed; b.textContent = 'Clear'; notes.splice(0).forEach(n => unwrap(n.key)); fb.hidden = true; render(); tell('All notes cleared.'); return; }
     b.dataset.armed = '1'; b.textContent = 'Clear all notes?';
     clearT = setTimeout(() => { delete b.dataset.armed; b.textContent = 'Clear'; }, 4000);
   });
 
-  globalThis.artifactAnnotate = { notes: () => notes.map(n => ({ ...n })), output, version: '0.2.3' };
+  globalThis.artifactAnnotate = { notes: () => Array.from(notes, n => ({ ...n })), output, version: '0.2.4' };
   render();
 };
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
