@@ -13,6 +13,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-plugin-d97757" alt="Claude Code plugin">
   <img src="https://img.shields.io/badge/version-0.2.4-informational" alt="Version 0.2.4">
+  <a href="https://claude.ai/customize/plugins/id/886cf689-44de-47a8-b387-17eace9b9e04%40anthropic-plugin-directory"><img src="https://img.shields.io/badge/Claude-plugin%20directory-d97757" alt="In the Claude plugin directory"></a>
 </p>
 
 ![Selecting three sentences on a sample review page, answering each one, opening Notes and pressing Copy all](https://github.com/user-attachments/assets/119e8222-f338-4e1c-b03e-7ae877c60a8f)
@@ -43,7 +44,9 @@ It works best where Claude can publish an artifact, because the page sits next t
 
 ## Install
 
-At the prompt of a Claude Code terminal session:
+**From the Claude plugin directory:** open [artifact-annotate in the directory](https://claude.ai/customize/plugins/id/886cf689-44de-47a8-b387-17eace9b9e04%40anthropic-plugin-directory) and add it. No command needed.
+
+**From GitHub**, at the prompt of a Claude Code terminal session:
 
 ```
 /plugin install artifact-annotate --marketplace suryast/artifact-annotate
