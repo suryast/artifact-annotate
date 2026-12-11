@@ -19,6 +19,13 @@ This repository is a Claude Code marketplace with one plugin. Only `plugins/arti
 - **Rule text:** the wording in `SKILL.md` (its description decides when the layer is added) and `commands/annotate.md` must agree.
 - **Plugin folder:** keep large files out of `plugins/artifact-annotate/`, because everything in it is installed. The directory refuses files over 256 KiB.
 - **Directory rules:** the organisation is not Verified, so the plugin folder may hold only Markdown, text, JSON, YAML and images. No hooks modules, scripts, HTML, `tsconfig.json`, `types/` or `CLAUDE.md` in it. Code goes inside fenced code blocks in Markdown, as the snippet does.
+- **Directory text check:** every file in the plugin folder, its README and `plugin.json` included, must avoid what the directory's word check flags:
+  - install steps, download or shell commands, package manager names, and settings or credentials file names;
+  - web addresses, bare domains and email addresses (only the link fields in `plugin.json` may hold them). A file name with an extension that is also a domain ending, such as `md`, counts: name the snippet file in words in `SKILL.md`;
+  - variables such as `$ARGUMENTS` or `${...}`: the snippet's JS uses string concatenation, not template literals with `${}`, and the command reads its argument without `$ARGUMENTS`;
+  - HTML character codes such as `&amp;`: the snippet builds text with `textContent`, so it needs no escaping;
+  - `execCommand`, `window.` globals, and words that look like command-line options, such as CSS custom properties written with two leading hyphens in prose.
+  The top-level README and this file are not checked, so install steps and links belong there.
 
 ## Releasing a version
 

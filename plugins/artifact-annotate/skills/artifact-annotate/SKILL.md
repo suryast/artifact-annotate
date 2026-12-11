@@ -5,7 +5,7 @@ description: Lets the reader answer any sentence of an HTML page (artifact or sa
 
 # Annotation layer for HTML pages
 
-The layer is one self-contained block of CSS and JavaScript, kept in the `html` code block of `annotate-snippet.md` in this skill's folder (the base directory named when this skill loads). It makes no network request and needs no capability. The reader selects text, a small box offers the answer buttons and a note field, each answer shows as a highlight and as a row in a Notes panel, and **Copy all** puts every answer on the clipboard as plain text for the chat.
+The layer is one self-contained block of CSS and JavaScript, kept in the `html` code block of the snippet file in this skill's folder (the base directory named when this skill loads). The snippet file is named annotate-snippet, with the extension `md`. It makes no network request and needs no capability. The reader selects text, a small box offers the answer buttons and a note field, each answer shows as a highlight and as a row in a Notes panel, and **Copy all** puts every answer on the clipboard as plain text for the chat.
 
 ## When to add it
 
@@ -17,7 +17,7 @@ The layer is one self-contained block of CSS and JavaScript, kept in the `html` 
 
 ## How to add it
 
-1. Read `annotate-snippet.md` in full.
+1. Read the snippet file in full.
 2. Paste everything inside its `html` code block, without the fence lines, verbatim just before `</body>`, after the page's own scripts. Do not rewrite, shorten or restyle it.
 3. You may change only the settings at the top of its script:
    - `VERDICTS`: the answer buttons. Keep the default `['Yes', 'No', 'Explain this to me']` unless the user gives another list, in their message or with `/annotate buttons`.
@@ -26,7 +26,7 @@ The layer is one self-contained block of CSS and JavaScript, kept in the `html` 
 4. Write the page so each claim can be answered alone: short paragraphs, one decision or claim per sentence, headings that state their point.
 5. Put one plain line near the top, such as: "Select any sentence to answer it. Open Notes, press Copy all, then paste into the chat."
    For a saved file, tell the user its path and to open it in a browser, since a terminal cannot show it.
-6. The layer uses the page's own `--bg`, `--ink` and `--accent` CSS variables when they exist, and follows `data-theme` and `prefers-color-scheme`. Keep those names if you define page colours.
+6. The layer uses the page's own CSS colour variables when they exist: the custom properties named bg, ink and accent (each written with two leading hyphens in CSS). It also follows `data-theme` and `prefers-color-scheme`. Keep those names if you define page colours.
 7. When you republish the page, keep the snippet. Notes the reader made are lost on reload, so tell the reader to copy their notes before you change the page.
 
 ## Reading pasted notes

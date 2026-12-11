@@ -3,7 +3,7 @@ description: Choose when Claude adds the annotation layer, for this conversation
 argument-hint: "[on|off|always|review|status|buttons <labels>]"
 ---
 
-The user ran `/annotate $ARGUMENTS`. It sets how you use the artifact-annotate skill for the rest of this conversation, and it replaces any earlier `/annotate` choice. Read the argument in any letter case:
+The user ran `/annotate`. Any option they typed after it comes with this text as its argument; no argument means they typed none. It sets how you use the artifact-annotate skill for the rest of this conversation, and it replaces any earlier `/annotate` choice. Read the argument in any letter case:
 
 - No argument: a toggle. If an earlier `/annotate` in this conversation turned the layer off, turn it back on for review pages. Otherwise turn it off.
 - `on` or `review`: add the layer to every HTML page that asks the reader to review, approve, decide on or comment on its content, whether you publish it as an artifact or save it as a file. This is the default when the user has not run `/annotate`.

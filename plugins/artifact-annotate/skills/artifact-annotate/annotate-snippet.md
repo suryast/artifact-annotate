@@ -3,7 +3,7 @@
 Copy everything inside the `html` code block below, without the fence lines, and paste it into the page just before `</body>`. Change only the settings at the top of its script (`VERDICTS`, `ROOT`, `WITH_HEADINGS`).
 
 ```html
-<!-- artifact-annotate 0.2.2: select text to answer it in place, then Copy all and paste into the chat.
+<!-- artifact-annotate 0.2.3: select text to answer it in place, then Copy all and paste into the chat.
      Self-contained: no network requests. Paste this block just before </body>. Settings are at the top of the script. -->
 <style>
 .aa-ui{--aa-bg:var(--bg,light-dark(#fff,#1b1c1f));--aa-ink:var(--ink,light-dark(#16171a,#ececee));--aa-acc:var(--accent,light-dark(#1d5fd6,#86adff));--aa-line:color-mix(in srgb,var(--aa-ink) 16%,transparent);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--aa-ink);z-index:2147483000;text-align:start}
@@ -54,7 +54,8 @@ const ROOT = 'body';         // CSS selector of the part of the page that can be
 
 const start = () => {
   const root = document.querySelector(ROOT) || document.body;
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const btn = (text, cls) => { const b = el('button', cls, text); b.type = 'button'; return b; };
   const clean = s => s.replace(/\s+/g, ' ').trim();
   const skip = el => !el || el.closest('[data-aa-ui],script,style,textarea,input,select,[contenteditable=""],[contenteditable=true]');
   const notes = [];
@@ -70,8 +71,9 @@ const start = () => {
   <p class="aa-status aa-say" role="status" aria-live="polite"></p></div>
 </section>`, 'aa-dock');
   const pop = ui(`<p class="aa-q"></p><input type="text" class="aa-note" placeholder="Note (optional)" aria-label="Note">
-<div class="aa-row aa-verdicts">${VERDICTS.map(v => `<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>
+<div class="aa-row aa-verdicts"></div>
 <div class="aa-row"><button type="button" class="aa-save">Save note only</button><button type="button" class="aa-del">Delete</button><button type="button" class="aa-cancel aa-end">Cancel</button></div>`, 'aa-pop');
+  VERDICTS.forEach(v => { const b = btn(v); b.dataset.v = v; pop.querySelector('.aa-verdicts').append(b); });
   pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Answer the selected text'); pop.hidden = true;
   const q = s => dock.querySelector(s) || pop.querySelector(s);
   const tab = q('.aa-tab'), panel = q('.aa-panel'), list = q('.aa-list'), say = q('.aa-say'), fb = q('.aa-fb'), ta = q('textarea'), noteIn = q('.aa-note'), vbtns = [...pop.querySelectorAll('[data-v]')];
@@ -79,7 +81,7 @@ const start = () => {
   if (!cs || cs === 'normal') { dock.classList.add('aa-auto'); pop.classList.add('aa-auto'); }
 
   // ---- Highlights ----
-  const marks = id => [...document.querySelectorAll(`mark[data-annot-id="${id}"]`)];
+  const marks = id => [...document.querySelectorAll('mark[data-annot-id="' + id + '"]')];
   const wrap = (range, id) => {
     const top = range.commonAncestorContainer, nodes = [];
     if (top.nodeType === 3) nodes.push(top);
@@ -114,7 +116,7 @@ const start = () => {
   const answer = n => [n.verdict, n.note].filter(Boolean).join(' — ');
   const output = () => HEADER + '\n\n' + sorted().map((n, i) => {
     const h = WITH_HEADINGS && marks(n.id)[0] ? heading(marks(n.id)[0]) : '';
-    return `${i + 1}. ${h ? `In "${h}":\n   ` : ''}> ${n.text}\n   ${answer(n)}`;
+    return (i + 1) + '. ' + (h ? 'In "' + h + '":\n   ' : '') + '> ' + n.text + '\n   ' + answer(n);
   }).join('\n\n');
 
   // ---- Side list ----
@@ -124,8 +126,13 @@ const start = () => {
     tab.querySelector('b').textContent = all.length;
     q('.aa-hint').hidden = all.length > 0;
     q('.aa-copy').disabled = q('.aa-clear').disabled = !all.length;
-    list.innerHTML = all.map((n, i) => `<li data-id="${n.id}"><button type="button" class="aa-go" aria-label="Note ${i + 1}, show on page: ${esc(n.text)}"><span class="aa-n">${i + 1}.</span> ${esc(n.text)}</button>
-<p class="aa-v">${esc(answer(n))}</p><div class="aa-row"><button type="button" data-act="edit">Edit</button><button type="button" data-act="del">Delete</button></div></li>`).join('');
+    list.replaceChildren(...all.map((n, i) => {
+      const li = el('li'), go = btn('', 'aa-go'), row = el('div', 'aa-row'), ed = btn('Edit'), del = btn('Delete');
+      li.dataset.id = n.id; ed.dataset.act = 'edit'; del.dataset.act = 'del';
+      go.setAttribute('aria-label', 'Note ' + (i + 1) + ', show on page: ' + n.text);
+      go.append(el('span', 'aa-n', (i + 1) + '.'), ' ' + n.text);
+      row.append(ed, del); li.append(go, el('p', 'aa-v', answer(n)), row); return li;
+    }));
   };
   const setPanel = open => { panel.hidden = !open; tab.hidden = open; tab.setAttribute('aria-expanded', open); if (open) { render(); q('.aa-close').focus(); } else tab.focus({ preventScroll: true }); };
   const narrow = () => innerWidth < 760;
@@ -162,7 +169,7 @@ const start = () => {
     else {
       const id = 'a' + (++seq);
       if (!wrap(pend.range, id).length) { tell('That selection has no text to mark.'); close(); return; }
-      notes.push({ id, text: pend.text, verdict: v, note }); tell(`Note added. ${notes.length} in all.`);
+      notes.push({ id, text: pend.text, verdict: v, note }); tell('Note added. ' + notes.length + ' in all.');
     }
     getSelection().removeAllRanges(); close(true); render();
   };
@@ -221,12 +228,8 @@ const start = () => {
   });
   q('.aa-copy').addEventListener('click', async () => {
     const t = output(); fb.hidden = true;
-    try { await navigator.clipboard.writeText(t); tell(`Copied ${notes.length} note${notes.length === 1 ? '' : 's'}. Paste into the chat.`); }
-    catch (_) {
-      fb.hidden = false; ta.value = t; ta.focus(); ta.select();
-      let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
-      if (ok) { fb.hidden = true; tell(`Copied ${notes.length} note${notes.length === 1 ? '' : 's'}. Paste into the chat.`); q('.aa-copy').focus(); } else tell('');
-    }
+    try { await navigator.clipboard.writeText(t); tell('Copied ' + notes.length + ' note' + (notes.length === 1 ? '' : 's') + '. Paste into the chat.'); }
+    catch (_) { fb.hidden = false; ta.value = t; ta.focus(); ta.select(); tell(''); }
   });
   q('.aa-clear').addEventListener('click', e => {
     const b = e.currentTarget;
@@ -235,7 +238,7 @@ const start = () => {
     clearT = setTimeout(() => { delete b.dataset.armed; b.textContent = 'Clear'; }, 4000);
   });
 
-  window.artifactAnnotate = { notes: () => notes.map(n => ({ ...n })), output, version: '0.2.2' };
+  globalThis.artifactAnnotate = { notes: () => notes.map(n => ({ ...n })), output, version: '0.2.3' };
   render();
 };
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
